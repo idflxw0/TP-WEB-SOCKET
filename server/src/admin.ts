@@ -29,7 +29,9 @@ export function registerAdmin(io: AppServer): void {
 
     socket.on("poll:open", (draft, ack) => {
       if (typeof ack !== "function") return;
-      ack(openPoll(draft)); // confirmation, or refusal with the reason
+      const response = openPoll(draft);
+      ack(response);
+      if (response.ok) sendPollState(io, draft.room);
     });
 
     socket.on("poll:close", (room, ack) => {

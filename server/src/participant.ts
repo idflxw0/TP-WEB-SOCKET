@@ -1,7 +1,7 @@
 import type { AppServer } from "./types.js";
+import { getPollState } from "./polls.js";
 import { participants, rooms } from "./store.js";
 
-// sends the up-to-date list of present people to the members of a room
 function sendPresence(io: AppServer, room: string): void {
   const pseudos = [...participants.values()]
     .filter((participant) => participant.room === room)
@@ -41,7 +41,6 @@ export function registerParticipants(io: AppServer): void {
         return ack({ ok: false, error: "Unknown room" });
       }
 
-      // never in two rooms: leave the old one first
       const previousRoom = participant.room;
       if (previousRoom) {
         socket.leave(previousRoom);
@@ -50,11 +49,13 @@ export function registerParticipants(io: AppServer): void {
       participant.room = room;
       ack({ ok: true });
 
-      // departure from the old room, arrival in the new one
       if (previousRoom && previousRoom !== room) {
         sendPresence(io, previousRoom);
       }
       sendPresence(io, room);
+
+      const state = getPollState(room);
+      if (state) socket.emit("poll:state", state);
     });
 
     socket.on("disconnect", () => {
