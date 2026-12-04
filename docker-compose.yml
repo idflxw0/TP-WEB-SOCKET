@@ -5,6 +5,12 @@ services:
       - "3001:3001"
     environment:
       ADMIN_TOKEN: ${ADMIN_TOKEN:-test-token}
+    develop:
+      watch:
+        - action: rebuild
+          path: ./server/src
+        - action: rebuild
+          path: ./server/package.json
 
   client:
     build: ./client
@@ -12,3 +18,11 @@ services:
       - "3000:3000"
     depends_on:
       - server
+    develop:
+      watch:
+        - action: rebuild
+          path: ./client/src
+        - action: rebuild
+          path: ./client/index.html
+        - action: rebuild
+          path: ./client/package.json
