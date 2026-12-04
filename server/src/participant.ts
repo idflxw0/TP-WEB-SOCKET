@@ -1,5 +1,5 @@
-import { participants } from "./store.js";
 import type { AppServer } from "./types.js";
+import { participants, rooms } from "./store.js";
 
 export function registerParticipants(io: AppServer): void {
   io.use((socket, next) => {
@@ -18,9 +18,28 @@ export function registerParticipants(io: AppServer): void {
     next();
   });
 
-  io.on("connection", (socket) => {
+   io.on("connection", (socket) => {
     const { pseudo } = socket.data;
     console.log("connected", pseudo);
+
+    socket.emit("room:list", rooms);
+
+    socket.on("room:join", (room, ack) => {
+      const participant = participants.get(pseudo);
+      if (!participant || typeof ack !== "function") return;
+
+      if (!rooms.includes(room)) {
+        return ack({ ok: false, error: "Unknown room" });
+      }
+
+      // never in two rooms: leave the old one first
+      if (participant.room) {
+        socket.leave(participant.room);
+      }
+      socket.join(room);
+      participant.room = room;
+      ack({ ok: true });
+    });
 
     socket.on("disconnect", () => {
       participants.delete(pseudo);
