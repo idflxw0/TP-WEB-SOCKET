@@ -25,4 +25,8 @@ services:
         - action: rebuild
           path: ./client/index.html
         - action: rebuild
+          path: ./client/admin.html
+        - action: rebuild
+          path: ./client/vite.config.ts
+        - action: rebuild
           path: ./client/package.json
