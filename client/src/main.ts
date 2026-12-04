@@ -1,18 +1,41 @@
-import { io } from "socket.io-client";
+import { io, type Socket } from "socket.io-client";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
-app.textContent = "connecting...";
+app.innerHTML = `
+  <form id="login">
+    <input id="pseudo" placeholder="Your pseudo" />
+    <button>Join</button>
+  </form>
+  <p id="status"></p>
+`;
 
-const socket = io("http://localhost:3001", { transports: ["websocket"] });
+const form = document.querySelector<HTMLFormElement>("#login")!;
+const input = document.querySelector<HTMLInputElement>("#pseudo")!;
+const statusText = document.querySelector<HTMLParagraphElement>("#status")!;
 
-socket.on("connect", () => {
-  app.textContent = "connected";
-});
+let socket: Socket | undefined;
 
-socket.on("disconnect", () => {
-  app.textContent = "disconnected";
-});
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  socket?.disconnect();
 
-socket.on("connect_error", (error) => {
-  app.textContent = error.message;
+  const pseudo = input.value;
+  socket = io("http://localhost:3001", {
+    transports: ["websocket"],
+    auth: { pseudo },
+  });
+
+  socket.on("connect", () => {
+    form.hidden = true;
+    statusText.textContent = `connected as ${pseudo.trim()}`;
+  });
+
+  socket.on("disconnect", () => {
+    statusText.textContent = "disconnected";
+  });
+
+  socket.on("connect_error", (error) => {
+    form.hidden = false;
+    statusText.textContent = error.message;
+  });
 });
