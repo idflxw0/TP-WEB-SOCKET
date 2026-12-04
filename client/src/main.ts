@@ -1,5 +1,9 @@
 import { io, type Socket } from "socket.io-client";
-import type { ClientToServerEvents, ServerToClientEvents } from "./types";
+import type {
+  ClientToServerEvents,
+  Presence,
+  ServerToClientEvents,
+} from "./types";
 
 type AppSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -13,6 +17,7 @@ app.innerHTML = `
   <section id="lobby" hidden>
     <div id="rooms"></div>
     <p id="current"></p>
+    <ul id="presence"></ul>
   </section>
 `;
 
@@ -22,6 +27,7 @@ const statusText = document.querySelector<HTMLParagraphElement>("#status")!;
 const lobby = document.querySelector<HTMLElement>("#lobby")!;
 const roomList = document.querySelector<HTMLDivElement>("#rooms")!;
 const currentRoom = document.querySelector<HTMLParagraphElement>("#current")!;
+const presenceList = document.querySelector<HTMLUListElement>("#presence")!;
 
 let socket: AppSocket | undefined;
 
@@ -43,6 +49,15 @@ function showRooms(rooms: string[]): void {
   roomList.replaceChildren(...buttons);
 }
 
+function showPresence({ pseudos }: Presence): void {
+  const items = pseudos.map((pseudo) => {
+    const item = document.createElement("li");
+    item.textContent = pseudo; // textContent: a pseudo is never read as HTML
+    return item;
+  });
+  presenceList.replaceChildren(...items);
+}
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   socket?.disconnect();
@@ -57,10 +72,12 @@ form.addEventListener("submit", (event) => {
     form.hidden = true;
     lobby.hidden = false;
     currentRoom.textContent = "Choose a room";
+    presenceList.replaceChildren(); // a new connection is in no room yet
     statusText.textContent = `connected as ${pseudo.trim()}`;
   });
 
   socket.on("room:list", showRooms);
+  socket.on("room:presence", showPresence);
 
   socket.on("disconnect", () => {
     lobby.hidden = true;

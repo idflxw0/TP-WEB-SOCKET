@@ -20,9 +20,10 @@ Token de test de l'animateur : `test-token`
 | `connect_error`    | serveur → client | `Error` avec la raison du refus                                  |
 | `room:list`        | serveur → client | `string[]` : les salles                                          |
 | `room:join`        | client → serveur | `room: string`, réponse `{ ok: true }` ou `{ ok: false, error }` |
+| `room:presence`    | serveur → salle  | `{ room, pseudos: string[] }` : les présents de la salle         |
 
 ## Exigences
 
-Terminées : F1, F2
+Terminées : F1, F2, F3
 
-Non terminées : F3 à F10, B1 à B4
+Non terminées : F4 à F10, B1 à B4

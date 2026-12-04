@@ -1,6 +1,15 @@
 import type { AppServer } from "./types.js";
 import { participants, rooms } from "./store.js";
 
+// sends the up-to-date list of present people to the members of a room
+function sendPresence(io: AppServer, room: string): void {
+  const pseudos = [...participants.values()]
+    .filter((participant) => participant.room === room)
+    .map((participant) => participant.pseudo);
+
+  io.to(room).emit("room:presence", { room, pseudos });
+}
+
 export function registerParticipants(io: AppServer): void {
   io.use((socket, next) => {
     const raw: unknown = socket.handshake.auth.pseudo;
@@ -18,7 +27,7 @@ export function registerParticipants(io: AppServer): void {
     next();
   });
 
-   io.on("connection", (socket) => {
+  io.on("connection", (socket) => {
     const { pseudo } = socket.data;
     console.log("connected", pseudo);
 
@@ -33,16 +42,27 @@ export function registerParticipants(io: AppServer): void {
       }
 
       // never in two rooms: leave the old one first
-      if (participant.room) {
-        socket.leave(participant.room);
+      const previousRoom = participant.room;
+      if (previousRoom) {
+        socket.leave(previousRoom);
       }
       socket.join(room);
       participant.room = room;
       ack({ ok: true });
+
+      // departure from the old room, arrival in the new one
+      if (previousRoom && previousRoom !== room) {
+        sendPresence(io, previousRoom);
+      }
+      sendPresence(io, room);
     });
 
     socket.on("disconnect", () => {
+      const room = participants.get(pseudo)?.room;
       participants.delete(pseudo);
+      if (room) {
+        sendPresence(io, room);
+      }
       console.log("disconnected", pseudo);
     });
   });

@@ -25,8 +25,11 @@ export interface ClientToServerEvents {
   "room:join": (room: string, ack: (response: Ack) => void) => void;
 }
 
+export type Presence = { room: string; pseudos: Participant["pseudo"][] };
+
 export interface ServerToClientEvents {
   "room:list": (rooms: string[]) => void;
+  "room:presence": (presence: Presence) => void;
 }
 
 export interface InterServerEvents {}
