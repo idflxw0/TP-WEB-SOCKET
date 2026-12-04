@@ -1,5 +1,5 @@
 import type { AppServer } from "./types.js";
-import { getPollState } from "./polls.js";
+import { getPollState, votePoll } from "./polls.js";
 import { participants, rooms } from "./store.js";
 
 function sendPresence(io: AppServer, room: string): void {
@@ -56,6 +56,11 @@ export function registerParticipants(io: AppServer): void {
 
       const state = getPollState(room);
       if (state) socket.emit("poll:state", state);
+    });
+
+    socket.on("poll:vote", (vote, ack) => {
+      if (typeof ack !== "function") return;
+      ack(votePoll(pseudo, vote));
     });
 
     socket.on("disconnect", () => {

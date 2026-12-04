@@ -1,6 +1,9 @@
 import type { PollState } from "./types";
 
-export function renderPoll({ poll, results }: PollState): HTMLElement {
+export function renderPoll(
+  { poll, results }: PollState,
+  onVote?: (choice: string) => void,
+): HTMLElement {
   const title = document.createElement("h3");
   title.textContent = `${poll.room} - ${poll.question}`;
 
@@ -11,6 +14,12 @@ export function renderPoll({ poll, results }: PollState): HTMLElement {
   for (const { choice, count } of results) {
     const item = document.createElement("li");
     item.textContent = `${choice}: ${count}`;
+    if (onVote && poll.open) {
+      const button = document.createElement("button");
+      button.textContent = "Vote";
+      button.addEventListener("click", () => onVote(choice));
+      item.append(" ", button);
+    }
     list.append(item);
   }
 

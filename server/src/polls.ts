@@ -1,4 +1,4 @@
-import { polls, rooms, votes } from "./store.js";
+import { participants, polls, rooms, votes } from "./store.js";
 import type { AppServer, Ack, PollState } from "./types.js";
 
 let nextPollId = 1;
@@ -7,7 +7,6 @@ function refuse(error: string): Ack {
   return { ok: false, error };
 }
 
-// the input comes from the network: check everything before using it
 export function openPoll(input: unknown): Ack {
   if (typeof input !== "object" || input === null) {
     return refuse("Invalid poll");
@@ -55,6 +54,32 @@ export function closePoll(room: string): Ack {
   }
 
   poll.open = false;
+  return { ok: true };
+}
+
+export function votePoll(pseudo: string, input: unknown): Ack {
+  if (typeof input !== "object" || input === null) {
+    return refuse("Invalid vote");
+  }
+  const vote: { pollId?: unknown; choice?: unknown } = input;
+
+  const poll = [...polls.values()].find((p) => p.id === vote.pollId);
+  if (!poll?.open) {
+    return refuse("This poll is closed");
+  }
+  if (participants.get(pseudo)?.room !== poll.room) {
+    return refuse("You are not in the room of this poll");
+  }
+
+  const { choice } = vote;
+  if (typeof choice !== "string" || !poll.choices.includes(choice)) {
+    return refuse("Unknown choice");
+  }
+  if (votes.some((v) => v.pollId === poll.id && v.pseudo === pseudo)) {
+    return refuse("You have already voted");
+  }
+
+  votes.push({ pollId: poll.id, pseudo, choice });
   return { ok: true };
 }
 

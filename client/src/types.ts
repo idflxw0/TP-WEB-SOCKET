@@ -9,9 +9,11 @@ export type PollState = {
   results: { choice: string; count: number }[];
 };
 
+export type VoteInput = { pollId: Poll["id"]; choice: string };
+
 export interface ClientToServerEvents {
   "room:join": (room: string, ack: (response: Ack) => void) => void;
-  // only handled on the /admin namespace
+  "poll:vote": (vote: VoteInput, ack: (response: Ack) => void) => void;
   "poll:open": (draft: PollDraft, ack: (response: Ack) => void) => void;
   "poll:close": (room: string, ack: (response: Ack) => void) => void;
 }

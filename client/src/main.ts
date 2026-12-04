@@ -2,8 +2,10 @@ import { io, type Socket } from "socket.io-client";
 import { renderPoll } from "./render";
 import type {
   ClientToServerEvents,
+  PollState,
   Presence,
   ServerToClientEvents,
+  VoteInput,
 } from "./types";
 
 type AppSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
@@ -20,6 +22,7 @@ app.innerHTML = `
     <p id="current"></p>
     <ul id="presence"></ul>
     <div id="poll"></div>
+    <p id="vote-result"></p>
   </section>
 `;
 
@@ -31,12 +34,35 @@ const roomList = document.querySelector<HTMLDivElement>("#rooms")!;
 const currentRoom = document.querySelector<HTMLParagraphElement>("#current")!;
 const presenceList = document.querySelector<HTMLUListElement>("#presence")!;
 const pollBox = document.querySelector<HTMLDivElement>("#poll")!;
+const voteResult = document.querySelector<HTMLParagraphElement>("#vote-result")!;
 
 let socket: AppSocket | undefined;
+let shownPollId: number | undefined;
+
+function clearPoll(): void {
+  shownPollId = undefined;
+  pollBox.replaceChildren();
+  voteResult.textContent = "";
+}
+
+function sendVote(vote: VoteInput): void {
+  socket?.emit("poll:vote", vote, (response) => {
+    voteResult.textContent = response.ok ? "Vote accepted" : response.error;
+  });
+}
+
+function showPoll(state: PollState): void {
+  const pollId = state.poll.id;
+  if (pollId !== shownPollId) voteResult.textContent = "";
+  shownPollId = pollId;
+  pollBox.replaceChildren(
+    renderPoll(state, (choice) => sendVote({ pollId, choice })),
+  );
+}
 
 function joinRoom(room: string): void {
   socket?.emit("room:join", room, (response) => {
-    if (response.ok) pollBox.replaceChildren();
+    if (response.ok) clearPoll();
     currentRoom.textContent = response.ok
       ? `You are in ${room}`
       : response.error;
@@ -56,7 +82,7 @@ function showRooms(rooms: string[]): void {
 function showPresence({ pseudos }: Presence): void {
   const items = pseudos.map((pseudo) => {
     const item = document.createElement("li");
-    item.textContent = pseudo; // textContent: a pseudo is never read as HTML
+    item.textContent = pseudo;
     return item;
   });
   presenceList.replaceChildren(...items);
@@ -76,14 +102,14 @@ form.addEventListener("submit", (event) => {
     form.hidden = true;
     lobby.hidden = false;
     currentRoom.textContent = "Choose a room";
-    presenceList.replaceChildren(); // a new connection is in no room yet
-    pollBox.replaceChildren();
+    presenceList.replaceChildren();
+    clearPoll();
     statusText.textContent = `connected as ${pseudo.trim()}`;
   });
 
   socket.on("room:list", showRooms);
   socket.on("room:presence", showPresence);
-  socket.on("poll:state", (state) => pollBox.replaceChildren(renderPoll(state)));
+  socket.on("poll:state", showPoll);
 
   socket.on("disconnect", () => {
     lobby.hidden = true;

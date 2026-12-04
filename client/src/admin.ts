@@ -85,7 +85,7 @@ form.addEventListener("submit", (event) => {
   socket.on("connect_error", (error) => {
     form.hidden = false;
     panel.hidden = true;
-    statusText.textContent = error.message; // the refusal reason
+    statusText.textContent = error.message;
   });
 });
 
@@ -104,7 +104,7 @@ pollForm.addEventListener("submit", (event) => {
   const room = roomSelect.value;
   const choices = [...choiceInputs]
     .map((choice) => choice.value.trim())
-    .filter((choice) => choice !== ""); // unused optional fields
+    .filter((choice) => choice !== "");
 
   socket?.emit(
     "poll:open",

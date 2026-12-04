@@ -27,6 +27,7 @@ Token de test de l'animateur : `test-token` (variable d'environnement
 | `poll:open`        | animateur → serveur | `{ room, question, choices: string[] }` (2 à 4 choix), réponse `{ ok: true }` ou `{ ok: false, error }` |
 | `poll:close`       | animateur → serveur | `room: string`, réponse `{ ok: true }` ou `{ ok: false, error }` |
 | `poll:state`       | serveur → salle et animateur | `{ poll, results: { choice, count }[] }`             |
+| `poll:vote`        | client → serveur | `{ pollId, choice }`, réponse `{ ok: true }` ou `{ ok: false, error }` (sondage clos, choix inconnu, hors de la salle, déjà voté) |
 
 `room:list` est aussi envoyé à l'animateur à sa connexion, ainsi qu'un
 `poll:state` par sondage existant.
@@ -37,6 +38,6 @@ clos).
 
 ## Exigences
 
-Terminées : F1, F2, F3, F4, F5, F6, F7
+Terminées : F1, F2, F3, F4, F5, F6, F7, F8, F10
 
-Non terminées : F8 à F10, B1 à B4
+Non terminées : F9, B1 à B4
