@@ -4,7 +4,7 @@ import {Server} from "socket.io";
 
 const app = express();
 const httpServer = createServer(app);
-const io = new Server(httpServer, {transport: ["websocket"]});
+const io = new Server(httpServer, {transports: ["websocket"]});
 
 io.on("connection", (socket) => {
     console.log("connected", socket.id);
