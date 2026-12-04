@@ -1,4 +1,5 @@
 import { io, type Socket } from "socket.io-client";
+import { renderPoll } from "./render";
 import type {
   ClientToServerEvents,
   Presence,
@@ -18,6 +19,7 @@ app.innerHTML = `
     <div id="rooms"></div>
     <p id="current"></p>
     <ul id="presence"></ul>
+    <div id="poll"></div>
   </section>
 `;
 
@@ -28,11 +30,13 @@ const lobby = document.querySelector<HTMLElement>("#lobby")!;
 const roomList = document.querySelector<HTMLDivElement>("#rooms")!;
 const currentRoom = document.querySelector<HTMLParagraphElement>("#current")!;
 const presenceList = document.querySelector<HTMLUListElement>("#presence")!;
+const pollBox = document.querySelector<HTMLDivElement>("#poll")!;
 
 let socket: AppSocket | undefined;
 
 function joinRoom(room: string): void {
   socket?.emit("room:join", room, (response) => {
+    if (response.ok) pollBox.replaceChildren();
     currentRoom.textContent = response.ok
       ? `You are in ${room}`
       : response.error;
@@ -73,11 +77,13 @@ form.addEventListener("submit", (event) => {
     lobby.hidden = false;
     currentRoom.textContent = "Choose a room";
     presenceList.replaceChildren(); // a new connection is in no room yet
+    pollBox.replaceChildren();
     statusText.textContent = `connected as ${pseudo.trim()}`;
   });
 
   socket.on("room:list", showRooms);
   socket.on("room:presence", showPresence);
+  socket.on("poll:state", (state) => pollBox.replaceChildren(renderPoll(state)));
 
   socket.on("disconnect", () => {
     lobby.hidden = true;

@@ -1,4 +1,4 @@
-import { openPoll } from "./polls.js";
+import { closePoll, getPollState, openPoll, sendPollState } from "./polls.js";
 import { rooms } from "./store.js";
 import type { AppServer } from "./types.js";
 
@@ -22,9 +22,21 @@ export function registerAdmin(io: AppServer): void {
 
     socket.emit("room:list", rooms);
 
+    for (const room of rooms) {
+      const state = getPollState(room);
+      if (state) socket.emit("poll:state", state);
+    }
+
     socket.on("poll:open", (draft, ack) => {
       if (typeof ack !== "function") return;
       ack(openPoll(draft)); // confirmation, or refusal with the reason
+    });
+
+    socket.on("poll:close", (room, ack) => {
+      if (typeof ack !== "function") return;
+      const response = closePoll(room);
+      ack(response);
+      if (response.ok) sendPollState(io, room);
     });
 
     socket.on("disconnect", () => {

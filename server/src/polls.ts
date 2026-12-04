@@ -1,5 +1,5 @@
-import { polls, rooms } from "./store.js";
-import type { Ack } from "./types.js";
+import { polls, rooms, votes } from "./store.js";
+import type { AppServer, Ack, PollState } from "./types.js";
 
 let nextPollId = 1;
 
@@ -46,4 +46,34 @@ export function openPoll(input: unknown): Ack {
 
   polls.set(room, { id: nextPollId++, room, question, choices, open: true });
   return { ok: true };
+}
+
+export function closePoll(room: string): Ack {
+  const poll = polls.get(room);
+  if (!poll?.open) {
+    return refuse("No open poll in this room");
+  }
+
+  poll.open = false;
+  return { ok: true };
+}
+
+export function getPollState(room: string): PollState | undefined {
+  const poll = polls.get(room);
+  if (!poll) return undefined;
+
+  const results = poll.choices.map((choice) => ({
+    choice,
+    count: votes.filter((v) => v.pollId === poll.id && v.choice === choice)
+      .length,
+  }));
+  return { poll, results };
+}
+
+export function sendPollState(io: AppServer, room: string): void {
+  const state = getPollState(room);
+  if (!state) return;
+
+  io.to(room).emit("poll:state", state);
+  io.of("/admin").emit("poll:state", state);
 }
