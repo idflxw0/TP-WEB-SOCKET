@@ -1,3 +1,5 @@
+import { openPoll } from "./polls.js";
+import { rooms } from "./store.js";
 import type { AppServer } from "./types.js";
 
 export function registerAdmin(io: AppServer): void {
@@ -17,6 +19,13 @@ export function registerAdmin(io: AppServer): void {
 
   admin.on("connection", (socket) => {
     console.log("admin connected", socket.id);
+
+    socket.emit("room:list", rooms);
+
+    socket.on("poll:open", (draft, ack) => {
+      if (typeof ack !== "function") return;
+      ack(openPoll(draft)); // confirmation, or refusal with the reason
+    });
 
     socket.on("disconnect", () => {
       console.log("admin disconnected", socket.id);

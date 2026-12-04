@@ -21,8 +21,13 @@ export type Vote = {
 
 export type Ack = { ok: true } | { ok: false; error: string };
 
+// what the admin sends: the server adds the id and the open state
+export type PollDraft = Pick<Poll, "room" | "question" | "choices">;
+
 export interface ClientToServerEvents {
   "room:join": (room: string, ack: (response: Ack) => void) => void;
+  // only handled on the /admin namespace
+  "poll:open": (draft: PollDraft, ack: (response: Ack) => void) => void;
 }
 
 export type Presence = { room: string; pseudos: Participant["pseudo"][] };

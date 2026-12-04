@@ -24,9 +24,12 @@ Token de test de l'animateur : `test-token` (variable d'environnement
 | `room:list`        | serveur → client | `string[]` : les salles                                          |
 | `room:join`        | client → serveur | `room: string`, réponse `{ ok: true }` ou `{ ok: false, error }` |
 | `room:presence`    | serveur → salle  | `{ room, pseudos: string[] }` : les présents de la salle         |
+| `poll:open`        | animateur → serveur | `{ room, question, choices: string[] }` (2 à 4 choix), réponse `{ ok: true }` ou `{ ok: false, error }` |
+
+`room:list` est aussi envoyé à l'animateur à sa connexion.
 
 ## Exigences
 
-Terminées : F1, F2, F3, F4
+Terminées : F1, F2, F3, F4, F5
 
-Non terminées : F5 à F10, B1 à B4
+Non terminées : F6 à F10, B1 à B4
