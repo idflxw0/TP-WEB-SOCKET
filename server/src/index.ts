@@ -1,19 +1,15 @@
 import express from "express";
-import {createServer} from "http";
-import {Server} from "socket.io";
+import { createServer } from "node:http";
+import { Server } from "socket.io";
+import { registerParticipants } from "./participant.js";
+import type { AppServer } from "./types.js";
 
 const app = express();
 const httpServer = createServer(app);
-const io = new Server(httpServer, {transports: ["websocket"]});
+const io: AppServer = new Server(httpServer, { transports: ["websocket"] });
 
-io.on("connection", (socket) => {
-    console.log("connected", socket.id);
-
-    socket.on("disconnect", () => {
-        console.log("disconnected", socket.id);
-    });
-});
+registerParticipants(io);
 
 httpServer.listen(3001, () => {
-    console.log("Server on 3001");
-})
+  console.log("server on 3001");
+});
