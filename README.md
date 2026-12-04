@@ -32,12 +32,12 @@ Token de test de l'animateur : `test-token` (variable d'environnement
 `room:list` est aussi envoyé à l'animateur à sa connexion, ainsi qu'un
 `poll:state` par sondage existant.
 
-`poll:state` est envoyé à la salle à l'ouverture et à la clôture d'un sondage,
-et au seul arrivant quand il rejoint une salle qui a un sondage (ouvert ou
-clos).
+`poll:state` est envoyé à la salle et à l'animateur à l'ouverture, à chaque
+vote accepté et à la clôture d'un sondage, et au seul arrivant quand il rejoint
+une salle qui a un sondage (ouvert ou clos).
 
 ## Exigences
 
-Terminées : F1, F2, F3, F4, F5, F6, F7, F8, F10
+Terminées : F1 à F10
 
-Non terminées : F9, B1 à B4
+Non terminées : B1 à B4
